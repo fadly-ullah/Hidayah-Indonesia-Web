@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { Article } from '../types';
 import { articleDate, parseArticle, readingMinutes } from '../lib/artikel';
-import { articleSlug } from '../../shared/artikel.js';
+import { articleShortPath } from '../../shared/artikel.js';
 import { ShareButtons } from './ShareButtons';
 
 interface ArticlePageProps {
@@ -60,7 +60,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ article, status, onBac
   }
 
   const date = articleDate(article);
-  const url = `${window.location.origin}/artikel/${articleSlug(article)}`;
+  const url = `${window.location.origin}${articleShortPath(article)}`;
 
   return (
     <article className="bg-white pb-20 pt-6 text-slate-900 sm:pt-10">

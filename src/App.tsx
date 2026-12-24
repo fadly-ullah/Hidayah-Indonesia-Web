@@ -34,9 +34,9 @@ const getTabFromUrl = (): string => {
   return validTabs.includes(tab) ? tab : 'home';
 };
 
-/** /artikel/<slug> membuka halaman artikel; alamat lain tetap memakai tab. */
+/** /artikel/<slug> dan link pendek /a/<kode> membuka halaman artikel; alamat lain tetap memakai tab. */
 const getArticleSlugFromUrl = (): string | null =>
-  window.location.pathname.match(/^\/artikel\/([^/]+)\/?$/)?.[1] ?? null;
+  window.location.pathname.match(/^\/(?:artikel|a)\/([^/]+)\/?$/)?.[1] ?? null;
 
 const [openArticleSlug, setOpenArticleSlug] = useState<string | null>(getArticleSlugFromUrl);
 const [activeTab, setActiveTabState] = useState<string>(getTabFromUrl);
