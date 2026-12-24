@@ -29,6 +29,14 @@ export function articleSlug(article) {
 }
 
 /**
+ * Link pendek untuk dibagikan, contoh: /a/d4ba95b5
+ * @param {{id: string}} article
+ */
+export function articleShortPath(article) {
+  return `/a/${kodeArtikel(article.id)}`;
+}
+
+/**
  * @template {{id: string, title: string}} T
  * @param {T[]} articles
  * @param {string} slug

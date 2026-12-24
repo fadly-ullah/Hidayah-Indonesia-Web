@@ -5,6 +5,7 @@
     "api/gambar-artikel.js": { "maxDuration": 25 }
   },
   "rewrites": [
+    { "source": "/a/:slug", "destination": "/api/artikel?slug=:slug" },
     { "source": "/artikel/:slug", "destination": "/api/artikel?slug=:slug" },
     { "source": "/gambar-artikel/:slug", "destination": "/api/gambar-artikel?slug=:slug" }
   ]
