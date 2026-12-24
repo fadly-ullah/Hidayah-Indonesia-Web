@@ -8,6 +8,8 @@ import { ProfileSection } from './components/ProfileSection';
 import { UnitsSection } from './components/UnitsSection';
 import { MQCPage } from './components/MQCPage';
 import { ArticlesSection } from './components/ArticlesSection';
+import { ArticlePage } from './components/ArticlePage';
+import { articleSlug, findArticleBySlug } from '../shared/artikel.js';
 import { ActivitiesSection } from './components/ActivitiesSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { DonationBanner } from './components/DonationBanner';
@@ -32,20 +34,37 @@ const getTabFromUrl = (): string => {
   return validTabs.includes(tab) ? tab : 'home';
 };
 
+/** /artikel/<slug> membuka halaman artikel; alamat lain tetap memakai tab. */
+const getArticleSlugFromUrl = (): string | null =>
+  window.location.pathname.match(/^\/artikel\/([^/]+)\/?$/)?.[1] ?? null;
+
+const [openArticleSlug, setOpenArticleSlug] = useState<string | null>(getArticleSlugFromUrl);
 const [activeTab, setActiveTabState] = useState<string>(getTabFromUrl);
 
 const setActiveTab = (tab: string) => {
   setActiveTabState(tab);
+  setOpenArticleSlug(null);
   const hash = tab === 'home' ? '' : `#${tab}`;
-  const nextUrl = `${window.location.pathname}${window.location.search}${hash}`;
+  const basePath = getArticleSlugFromUrl() ? '/' : window.location.pathname;
+  const nextUrl = `${basePath}${window.location.search}${hash}`;
 
   if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
     window.history.pushState(null, '', nextUrl);
   }
 };
 
+const openArticle = (article: Article) => {
+  const slug = articleSlug(article);
+  window.history.pushState(null, '', `/artikel/${slug}`);
+  setOpenArticleSlug(slug);
+  window.scrollTo({ top: 0 });
+};
+
 useEffect(() => {
-  const syncTab = () => setActiveTabState(getTabFromUrl());
+  const syncTab = () => {
+    setOpenArticleSlug(getArticleSlugFromUrl());
+    setActiveTabState(getTabFromUrl());
+  };
   window.addEventListener('popstate', syncTab);
   window.addEventListener('hashchange', syncTab);
 
@@ -59,6 +78,7 @@ useEffect(() => {
   const [hasCmsWarning, setHasCmsWarning] = useState(false);
   const [units, setUnits] = useState<UnitDakwah[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
+  const [articlesStatus, setArticlesStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [activities, setActivities] = useState<Activity[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
 
@@ -95,7 +115,12 @@ useEffect(() => {
       }
 
       if (nextUnits.status === 'fulfilled') setUnits(nextUnits.value);
-      if (nextArticles.status === 'fulfilled') setArticles(nextArticles.value);
+      if (nextArticles.status === 'fulfilled') {
+        setArticles(nextArticles.value);
+        setArticlesStatus('ready');
+      } else {
+        setArticlesStatus((previous) => previous === 'ready' ? previous : 'error');
+      }
       if (nextActivities.status === 'fulfilled') setActivities(nextActivities.value);
       if (nextTestimonials.status === 'fulfilled') setTestimonials(nextTestimonials.value);
 
@@ -141,7 +166,7 @@ useEffect(() => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} profile={displayProfile} />
+      <Navbar activeTab={openArticleSlug ? 'articles-activities' : activeTab} setActiveTab={setActiveTab} profile={displayProfile} />
 
       <main className="flex-grow">
         {(hasCmsWarning || profileStatus === 'unavailable') && (
@@ -149,6 +174,13 @@ useEffect(() => {
             Sebagian data CMS sementara tidak dapat diperbarui. Data yang sebelumnya berhasil dimuat tetap ditampilkan.
           </div>
         )}
+        {openArticleSlug ? (
+          <ArticlePage
+            article={findArticleBySlug(articles, openArticleSlug)}
+            status={articlesStatus}
+            onBack={() => { setActiveTab('articles-activities'); window.scrollTo({ top: 0 }); }}
+          />
+        ) : (<>
         {activeTab === 'home' && (
           <>
             {profile ? (
@@ -159,7 +191,7 @@ useEffect(() => {
             ) : profileUnavailable}
             <UnitsSection units={units} setActiveTab={setActiveTab} />
             <DonationBanner />
-            <ArticlesSection articles={articles} />
+            <ArticlesSection articles={articles} onOpen={openArticle} />
             <ActivitiesSection activities={activities} />
             <TestimonialsSection testimonials={testimonials} />
           </>
@@ -169,11 +201,12 @@ useEffect(() => {
         {activeTab === 'mqc' && <MQCPage onAddRegistration={() => {}} />}
         {activeTab === 'articles-activities' && (
           <>
-            <ArticlesSection articles={articles} />
+            <ArticlesSection articles={articles} onOpen={openArticle} />
             <ActivitiesSection activities={activities} />
           </>
         )}
         {activeTab === 'testimonials' && <TestimonialsSection testimonials={testimonials} />}
+        </>)}
       </main>
 
       <Footer setActiveTab={setActiveTab} onOpenAdmin={openCmsAdmin} profile={displayProfile} />
