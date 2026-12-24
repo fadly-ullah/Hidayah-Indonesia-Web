@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import { Article } from '../types';
-import { BookOpen, Calendar, User, Search, ArrowRight, X } from 'lucide-react';
+import { articleDate } from '../lib/artikel';
+import { articleSlug } from '../../shared/artikel.js';
+import { BookOpen, Calendar, User, Search, ArrowRight } from 'lucide-react';
 
 interface ArticlesSectionProps {
   articles: Article[];
+  onOpen: (article: Article) => void;
 }
 
-export const ArticlesSection: React.FC<ArticlesSectionProps> = ({ articles }) => {
+export const ArticlesSection: React.FC<ArticlesSectionProps> = ({ articles, onOpen }) => {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
 
-  const categories = ['All', 'Kajian', 'Sanad', 'Berita'];
+  const categories = ['All', 'Artikel', 'Kajian', 'Sanad', 'Berita'];
 
   const filteredArticles = articles.filter(art => {
     const matchesSearch = art.title.toLowerCase().includes(search.toLowerCase()) || art.summary.toLowerCase().includes(search.toLowerCase());
@@ -68,9 +70,15 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({ articles }) =>
         {/* Articles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredArticles.map((art) => (
-            <div 
+            <a
               key={art.id}
-              onClick={() => setSelectedArticle(art)}
+              href={`/artikel/${articleSlug(art)}`}
+              onClick={(event) => {
+                // Ctrl/Cmd + klik tetap membuka tab baru seperti link biasa.
+                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                event.preventDefault();
+                onOpen(art);
+              }}
               className="bg-slate-50 rounded-3xl overflow-hidden border border-slate-200 hover:border-blue-500 shadow-md transition-all cursor-pointer flex flex-col justify-between group hover:-translate-y-1"
             >
               <div>
@@ -87,7 +95,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({ articles }) =>
 
                 <div className="p-6 space-y-3">
                   <div className="flex items-center space-x-4 text-xs text-slate-500 font-medium">
-                    <span className="flex items-center"><Calendar className="w-3.5 h-3.5 mr-1 text-blue-600" /> {art.date}</span>
+                    {articleDate(art) && <span className="flex items-center"><Calendar className="w-3.5 h-3.5 mr-1 text-blue-600" /> {articleDate(art)}</span>}
                     <span className="flex items-center"><User className="w-3.5 h-3.5 mr-1 text-blue-600" /> {art.author}</span>
                   </div>
 
@@ -107,54 +115,9 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({ articles }) =>
                   <ArrowRight className="w-4 h-4" />
                 </span>
               </div>
-            </div>
+            </a>
           ))}
         </div>
-
-        {/* Read Article Modal */}
-        {selectedArticle && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative animate-fadeIn">
-              <button
-                onClick={() => setSelectedArticle(null)}
-                className="absolute top-6 right-6 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <span className="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold mb-4">
-                {selectedArticle.category}
-              </span>
-
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] mb-4">
-                {selectedArticle.title}
-              </h2>
-
-              <div className="flex items-center space-x-4 text-xs text-slate-500 mb-6 pb-4 border-b border-slate-100">
-                <span className="flex items-center"><Calendar className="w-3.5 h-3.5 mr-1 text-blue-600" /> {selectedArticle.date}</span>
-                <span className="flex items-center"><User className="w-3.5 h-3.5 mr-1 text-blue-600" /> {selectedArticle.author}</span>
-              </div>
-
-              <div className="rounded-2xl overflow-hidden mb-6 h-64">
-                <img src={selectedArticle.imageUrl} alt={selectedArticle.title} className="w-full h-full object-cover" />
-              </div>
-
-              <div className="prose text-slate-700 space-y-4 text-sm sm:text-base leading-relaxed">
-                <p className="font-semibold text-slate-900">{selectedArticle.summary}</p>
-                <p>{selectedArticle.content}</p>
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-slate-100 text-right">
-                <button
-                  onClick={() => setSelectedArticle(null)}
-                  className="px-6 py-2.5 rounded-xl bg-[#0B192C] text-white text-sm font-semibold"
-                >
-                  Tutup
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
       </div>
     </section>

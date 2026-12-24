@@ -55,6 +55,8 @@ export interface Article {
   author: string;
   date: string;
   imageUrl: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Activity {
