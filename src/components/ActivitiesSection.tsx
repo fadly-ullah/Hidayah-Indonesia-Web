@@ -2,6 +2,15 @@ import React from 'react';
 import { Activity } from '../types';
 import { Calendar, Clock, MapPin, User, Video, Sparkles } from 'lucide-react';
 
+/** WhatsApp resmi admin Hidayah Indonesia: +62 853 1931 0886 */
+const ADMIN_WHATSAPP = '6285319310886';
+
+const confirmationLink = (activity: Activity) => {
+  const detail = [activity.title, activity.schedule, activity.location].map((item) => item?.trim()).filter(Boolean).join('\n');
+  const message = `Assalamu'alaikum Admin Hidayah Indonesia, saya ingin mengonfirmasi kehadiran di kegiatan:\n\n${detail}`;
+  return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`;
+};
+
 interface ActivitiesSectionProps {
   activities: Activity[];
 }
@@ -68,17 +77,19 @@ export const ActivitiesSection: React.FC<ActivitiesSectionProps> = ({ activities
                       <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
                       <span className="truncate">{act.location}</span>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <User className="w-4 h-4 text-blue-600 shrink-0" />
-                      <span>Pengampu: {act.instructor}</span>
-                    </div>
+                    {act.instructor?.trim() && (
+                      <div className="flex items-center space-x-2">
+                        <User className="w-4 h-4 text-blue-600 shrink-0" />
+                        <span>Pengampu: {act.instructor}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
 
               <div className="px-6 pb-6 pt-2">
                 <a
-                  href="https://wa.me/6281234567890?text=Halo%20Admin%20Hidayah%20Indonesia,%20saya%20ingin%20bergabung%20di%20kegiatan%20"
+                  href={confirmationLink(act)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center space-x-2 border border-blue-200"
